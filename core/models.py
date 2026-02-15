@@ -4,7 +4,7 @@ from django_extensions.db.fields import AutoSlugField
 
 
 class User(AbstractUser):
-    pass
+    profile_picture = models.ImageField(upload_to='profilepics/', null=True, blank=True)
 
 
 class Room(models.Model):

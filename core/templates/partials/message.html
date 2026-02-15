@@ -3,7 +3,12 @@
 <div class="chat chat-start">
 	<div class="chat-image avatar">
 		<div class="w-10 rounded-full">
-			<img alt="Tailwind CSS chat bubble component" src="https://img.daisyui.com/images/profile/demo/kenobee@192.webp" />
+			{% if message.user.profile_picture %}
+				<img alt="Tailwind CSS chat bubble component" src="{{ message.user.profile_picture.url }}" class="w-10 h-10 rounded-full object-cover" />
+			{%else%}
+				<img alt="Tailwind CSS chat bubble component" src="https://img.daisyui.com/images/profile/demo/kenobee@192.webp" class="w-10 h-10 rounded-full object-cover" />
+			{% endif %}
+			
 		</div>
 	</div>
 

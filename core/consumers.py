@@ -3,6 +3,7 @@ import json
 
 from channels.generic.websocket import WebsocketConsumer
 from core.models import Room, Message
+from asgiref.sync import async_to_sync
 from django.template.loader import render_to_string
 
 class ChatConsumer(WebsocketConsumer):
@@ -12,6 +13,13 @@ class ChatConsumer(WebsocketConsumer):
         if self.room is None:
             self.close()
             return
+        self.room_group_name = f"chat_{self.room.name}"
+        #join room group
+        async_to_sync(self.channel_layer.group_add)(
+            self.room_group_name,
+            self.channel_name
+        )
+
         self.user = self.scope["user"]
         self.accept()
     
@@ -24,7 +32,12 @@ class ChatConsumer(WebsocketConsumer):
             return None
 
     def disconnect(self, close_code):
-        pass
+        #leave room group
+        async_to_sync(self.channel_layer.group_discard)(
+            self.room_group_name,
+            self.channel_name
+        )
+        
 
     def receive(self, text_data):
         text_data_json = json.loads(text_data)
@@ -37,4 +50,17 @@ class ChatConsumer(WebsocketConsumer):
         context = {
             "message": message_obj
         }
-        self.send(text_data=render_to_string("partials/message.html", context))
+        text_data = render_to_string("partials/message.html", context)
+        #self.send(text_data=text_data)
+        #send message to room group
+        async_to_sync(self.channel_layer.group_send)(
+            self.room_group_name,
+            {
+                "type": "chat.message",
+                "message": text_data
+            }
+        )
+    def chat_message(self, event):
+        message = event["message"]
+        #send message to WebSocket
+        self.send(text_data=message)
