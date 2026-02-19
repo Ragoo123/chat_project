@@ -31,5 +31,3 @@ services:
     plan: free
     region: singapore
     name: chat-channel-layer
-    ipAllowlist:
-      - source: 0.0.0.0/0
