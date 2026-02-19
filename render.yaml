@@ -11,8 +11,8 @@ services:
     name: chat_project
     region: singapore
     runtime: python
-    buildCommand: './build.sh'
-    startCommand: 'python -m daphne chat_project.asgi:application '
+    buildCommand: "./build.sh"
+    startCommand: "python -m daphne chat_project.asgi:application "
     envVars:
       - key: DATABASE_URL
         fromDatabase:
@@ -31,3 +31,5 @@ services:
     plan: free
     region: singapore
     name: chat-channel-layer
+    ipAllowList:
+      - source: 0.0.0.0/0
